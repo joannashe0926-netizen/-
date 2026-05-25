@@ -1,0 +1,236 @@
+import React, { useState } from 'react';
+import { 
+  BookOpen, 
+  UserCircle2, 
+  Stethoscope, 
+  FileSignature, 
+  Building2, 
+  Users, 
+  Home, 
+  HeartHandshake, 
+  CreditCard,
+  ChevronLeft,
+  CheckCircle2,
+  XCircle
+} from 'lucide-react';
+
+// 遊戲題庫資料 (特別為長輩設計：題目簡單、口語化)
+const GAME_DATA = [
+  {
+    id: 1,
+    title: '誰能簽署',
+    icon: UserCircle2,
+    color: 'text-blue-600',
+    question: '請問現在「滿幾歲」可以自己決定並簽署預立醫療決定呢？',
+    options: ['18歲 (成年)', '65歲 (退休)', '不需要看年紀'],
+    answerIndex: 0,
+    explanation: '答對囉！只要年滿18歲，且心智清楚，就可以為自己的醫療做決定喔！'
+  },
+  {
+    id: 2,
+    title: '五大條件',
+    icon: Stethoscope,
+    color: 'text-purple-600',
+    question: '病主法保障我們在什麼情況下，可以選擇拒絕維持生命的治療？',
+    options: ['感冒發燒時', '末期病人或處於不可逆轉昏迷', '心情不好的時候'],
+    answerIndex: 1,
+    explanation: '非常好！當面臨末期疾病、不可逆轉昏迷、永久植物人等5種特定臨床條件時才適用喔。'
+  },
+  {
+    id: 3,
+    title: '預立決定',
+    icon: FileSignature,
+    color: 'text-sky-500',
+    question: '簽好的「預立醫療決定書」，如果後來改變心意了，可以修改嗎？',
+    options: ['不行，簽了就不能改', '可以隨時修改或撤回', '要付錢才能改'],
+    answerIndex: 1,
+    explanation: '完全正確！我們的想法可能會變，所以隨時都可以修改或撤回您的決定。'
+  },
+  {
+    id: 4,
+    title: '諮商門診',
+    icon: Building2,
+    color: 'text-orange-500',
+    question: '簽署文件之前，必須先去醫院掛號看哪一種門診？',
+    options: ['一般內科', '預立醫療照護諮商門診', '眼科'],
+    answerIndex: 1,
+    explanation: '很棒！必須先透過「預立醫療照護諮商(ACP)」，由專業醫療團隊與您討論。'
+  },
+  {
+    id: 5,
+    title: '見證人',
+    icon: Users,
+    color: 'text-red-500',
+    question: '簽署「預立醫療決定」時，需要有幾位見證人在場呢？',
+    options: ['不需要見證人', '2位滿20歲的見證人', '10位見證人'],
+    answerIndex: 1,
+    explanation: '對了！為了保障您的權益，需要2位具完全行為能力的見證人在場喔。'
+  },
+  {
+    id: 6,
+    title: '家屬參與',
+    icon: Home,
+    color: 'text-teal-500',
+    question: '去醫院做「預立醫療照護諮商」時，需要邀請誰一起去？',
+    options: ['鄰居', '至少一位二親等內親屬', '里長'],
+    answerIndex: 1,
+    explanation: '答對了！邀請家屬參與，可以讓家人了解並尊重您的決定，減少未來的衝突。'
+  },
+  {
+    id: 7,
+    title: '緩和醫療',
+    icon: HeartHandshake,
+    color: 'text-yellow-600',
+    question: '如果不插管、不急救，醫生就不會理我們了嗎？',
+    options: ['對，醫生就放棄了', '錯，醫生會提供減輕痛苦的緩和醫療'],
+    answerIndex: 1,
+    explanation: '觀念很正確！不急救不代表放棄，醫療團隊會提供安寧緩和醫療，讓病人舒服、有尊嚴。'
+  },
+  {
+    id: 8,
+    title: '健保卡',
+    icon: CreditCard,
+    color: 'text-emerald-600',
+    question: '簽署完成的「預立醫療決定」，最後會註記在哪裡？',
+    options: ['悠遊卡', '健保卡', '老人卡'],
+    answerIndex: 1,
+    explanation: '太聰明了！註記在健保卡裡，這樣不論去哪間醫院，醫生只要插卡就能知道您的意願喔。'
+  }
+];
+
+export default function App() {
+  const [currentView, setCurrentView] = useState('home'); // 'home' or 'quiz'
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [feedback, setFeedback] = useState(null); // { isCorrect: boolean, text: string }
+
+  // 處理選擇主題
+  const handleSelectTopic = (topic) => {
+    setSelectedTopic(topic);
+    setFeedback(null);
+    setCurrentView('quiz');
+  };
+
+  // 處理答題
+  const handleAnswer = (index) => {
+    const isCorrect = index === selectedTopic.answerIndex;
+    setFeedback({
+      isCorrect,
+      text: isCorrect ? selectedTopic.explanation : '哎呀，差一點點！正確答案是：\n' + selectedTopic.options[selectedTopic.answerIndex] + '。\n\n' + selectedTopic.explanation
+    });
+  };
+
+  // 返回首頁
+  const handleBackToHome = () => {
+    setCurrentView('home');
+    setSelectedTopic(null);
+    setFeedback(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f4f7f9] text-[#1a2332] font-sans flex flex-col items-center py-10 px-4">
+      
+      {/* 標題區 */}
+      <div className="text-center mb-8 w-full max-w-4xl">
+        <h1 className="text-4xl md:text-5xl font-black mb-4 flex items-center justify-center gap-4 text-[#1e2a44]">
+          <BookOpen className="w-10 h-10 md:w-12 md:h-12 text-indigo-600" />
+          病主法知識大挑戰
+        </h1>
+        
+        {currentView === 'home' && (
+          <div className="inline-block bg-[#e2e8f0] text-slate-700 px-6 py-2 rounded-full text-xl font-bold tracking-wide">
+            請選擇挑戰的主題
+          </div>
+        )}
+      </div>
+
+      {/* 首頁：主題選擇網格 (參考原圖樣式) */}
+      {currentView === 'home' && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-4xl">
+          {GAME_DATA.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleSelectTopic(item)}
+                className="bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-4 hover:bg-slate-50 hover:border-indigo-300 hover:shadow-lg transition-all active:scale-95"
+              >
+                <Icon className={`w-16 h-16 md:w-20 md:h-20 ${item.color}`} strokeWidth={1.5} />
+                <span className="text-2xl md:text-3xl font-black tracking-widest text-[#1e2a44]">
+                  {item.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 答題頁面 */}
+      {currentView === 'quiz' && selectedTopic && (
+        <div className="w-full max-w-2xl bg-white rounded-3xl shadow-xl border-2 border-slate-100 overflow-hidden relative">
+          
+          {/* 返回按鈕 */}
+          <button 
+            onClick={handleBackToHome}
+            className="absolute top-4 left-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+          >
+            <ChevronLeft className="w-8 h-8" />
+          </button>
+
+          <div className="p-8 md:p-12 pt-16 flex flex-col items-center text-center">
+            
+            {/* 題目 Icon */}
+            <div className={`p-4 rounded-full bg-slate-50 mb-6 ${selectedTopic.color}`}>
+              <selectedTopic.icon className="w-16 h-16" strokeWidth={1.5} />
+            </div>
+
+            {/* 問題 */}
+            <h2 className="text-2xl md:text-3xl font-bold leading-relaxed mb-8">
+              {selectedTopic.question}
+            </h2>
+
+            {/* 選項區或回饋區 */}
+            {!feedback ? (
+              <div className="w-full flex flex-col gap-4">
+                {selectedTopic.options.map((opt, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleAnswer(idx)}
+                    className="w-full p-4 md:p-6 text-xl md:text-2xl font-bold text-slate-700 bg-white border-2 border-slate-200 rounded-2xl hover:bg-indigo-50 hover:border-indigo-400 hover:text-indigo-700 transition-all active:scale-[0.98]"
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className={`w-full p-6 md:p-8 rounded-2xl border-2 animate-in fade-in zoom-in duration-300 ${
+                feedback.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'
+              }`}>
+                <div className="flex items-center justify-center gap-3 mb-4">
+                  {feedback.isCorrect ? (
+                    <CheckCircle2 className="w-10 h-10 text-emerald-500" />
+                  ) : (
+                    <XCircle className="w-10 h-10 text-rose-500" />
+                  )}
+                  <h3 className={`text-3xl font-black ${feedback.isCorrect ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    {feedback.isCorrect ? '答對了！好棒！' : '再接再厲！'}
+                  </h3>
+                </div>
+                
+                <p className="text-xl md:text-2xl font-medium leading-relaxed text-slate-700 whitespace-pre-line mb-8">
+                  {feedback.text}
+                </p>
+
+                <button
+                  onClick={handleBackToHome}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xl font-bold py-4 px-8 rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95"
+                >
+                  回首頁選其他主題
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
